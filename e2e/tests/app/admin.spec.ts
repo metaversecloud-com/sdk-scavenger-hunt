@@ -229,7 +229,6 @@ test.describe("items", () => {
   });
 
   test("Reset Items rebuilds the list from the clue assets in the scene", async ({ page, world }) => {
-    test.fail(true, "EXP-439: reset looks for `undefined_robot_clue` (key asset's uniqueName is never fetched) and wipes the list");
     // The stored list is stale: it lacks clue-3 and still has a clue that was deleted from the scene.
     await world.seed({
       isAdmin: true,

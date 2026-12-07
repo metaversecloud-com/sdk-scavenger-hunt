@@ -21,7 +21,6 @@ test.describe("admin endpoints reject players", () => {
 
   for (const call of calls) {
     test(call.name, async ({ request, world }) => {
-      test.fail(true, "EXP-439: no admin route checks visitor.isAdmin");
       await world.seed({ isAdmin: false, extraAssets: clueAssets(CLUES), assetData: hunt({ clues: CLUES }) });
       const before = await world.state();
 
@@ -37,7 +36,6 @@ test.describe("admin endpoints reject players", () => {
   }
 
   test("players can't list or delete uploads", async ({ request, world }) => {
-    test.fail(true, "EXP-439: GET/DELETE /api/uploads never check visitor.isAdmin");
     await world.seed({ isAdmin: false, assetData: hunt({ clues: CLUES }) });
     const key = `userUploads/${INTERACTIVE_KEY}/${world.profileId}_old.png`;
     await world.seedS3({ [key]: { bytes: 5 } });
@@ -49,7 +47,6 @@ test.describe("admin endpoints reject players", () => {
 });
 
 test("the challenge sent to players doesn't include the answer", async ({ request, world }) => {
-  test.fail(true, "EXP-439: GET /api/challenge returns challenge.answer and correctAnswers to every player");
   await world.seed({ extraAssets: clueAssets(CLUES), assetData: hunt({ clues: CLUES }) });
   const text = await (await request.get(world.api("/challenge"))).text();
   expect(text).not.toContain("gears");
@@ -68,7 +65,6 @@ test("admins do get the answer in the challenge settings", async ({ request, wor
 });
 
 test("the final question can't be answered before every item is found", async ({ request, world }) => {
-  test.fail(true, "EXP-439: /api/answer-challenge never checks cluesFound");
   await world.seed({
     extraAssets: clueAssets(CLUES),
     assetData: hunt({ clues: CLUES }),
@@ -84,7 +80,6 @@ test("the final question can't be answered before every item is found", async ({
 });
 
 test("a hunt whose question isn't set up can't be won with an empty answer", async ({ request, world }) => {
-  test.fail(true, "EXP-439: the placeholder challenge has answer \"\", so an empty answer is graded correct");
   await world.seed({
     extraAssets: clueAssets(CLUES),
     assetData: hunt({ clues: CLUES, challenge: null }),
@@ -98,7 +93,6 @@ test("a hunt whose question isn't set up can't be won with an empty answer", asy
 });
 
 test("answering again after completing doesn't repeat the rewards", async ({ request, world }) => {
-  test.fail(true, "EXP-439: /api/answer-challenge doesn't check challengeDone, so rewards and attempts repeat");
   await world.seed({
     extraAssets: clueAssets(CLUES),
     assetData: hunt({ clues: CLUES, leaderboard: {} }),
@@ -113,7 +107,6 @@ test("answering again after completing doesn't repeat the rewards", async ({ req
 });
 
 test("remove-clue only removes items, never other assets in the world", async ({ request, world }) => {
-  test.fail(true, "EXP-439: /api/remove-clue deletes whatever dropped asset id it is sent");
   await world.seed({
     isAdmin: true,
     extraAssets: { ...clueAssets(CLUES), stage: { id: "stage", uniqueName: "stage", sceneDropId: "other-scene" } },

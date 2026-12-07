@@ -65,10 +65,7 @@ export type RouteSpec = {
   knownBugs?: KnownBugs;
 };
 
-// getCredentials throws, but errorHandler sends the Error object (serialized as {}) with a generic
-// message, so the reason is lost. Every route goes through it.
-const CREDENTIAL_ERROR_LOST = "EXP-439 #8: errorHandler drops the credential error's message";
-const bugs = { knownBugs: { unnamedCredentialError: CREDENTIAL_ERROR_LOST } };
+const bugs = {};
 
 
 /**

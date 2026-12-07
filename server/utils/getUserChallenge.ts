@@ -22,11 +22,12 @@ export const getUserChallenge = async (credentials: Credentials) => {
       return payload;
     } else if (dataObject[`${urlSlug}-${sceneDropId}`] && !dataObject[`${urlSlug}_${sceneDropId}`]) {
       // migrate old data format to new format
+      // updateDataObject merges, so the legacy key must be nulled explicitly to be removed.
       payload = dataObject[`${urlSlug}-${sceneDropId}`];
-      const data = visitor.dataObject;
-      data[`${urlSlug}_${sceneDropId}`] = payload;
-      delete data[`${urlSlug}-${sceneDropId}`];
-      await visitor.updateDataObject(data, { lock: { lockId, releaseLock: true } });
+      await visitor.updateDataObject(
+        { [`${urlSlug}_${sceneDropId}`]: payload, [`${urlSlug}-${sceneDropId}`]: null },
+        { lock: { lockId, releaseLock: true } },
+      );
       return payload;
     } else if (!dataObject[`${urlSlug}_${sceneDropId}`]) {
       await visitor.updateDataObject(
