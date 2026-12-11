@@ -17,7 +17,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.540.0",
     "@googleapis/sheets": "^8.0.0",
-    "@rtsdk/topia": "^0.20.1",
+    "@rtsdk/topia": "^0.22.0",
     "axios": "^1.6.8",
     "concurrently": "^8.2.2",
     "dotenv": "^16.4.5",

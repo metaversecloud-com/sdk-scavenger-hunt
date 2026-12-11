@@ -7,12 +7,13 @@ import { Loading } from "@/components";
 import { backendAPI } from "@/utils/backendAPI";
 
 // context
-import { GlobalDispatchContext } from "@/context/GlobalContext";
+import { GlobalDispatchContext, GlobalStateContext } from "@/context/GlobalContext";
 import { SET_THEME } from "@/context/types";
 import { setErrorMessage } from "@/utils/setErrorMessage";
 
 export const Clue = () => {
   const dispatch = useContext(GlobalDispatchContext);
+  const { error, hasSetupBackend } = useContext(GlobalStateContext);
   const [cluesFound, setCluesFound] = useState<string>("");
   const [totalClues, setTotalClues] = useState<string>("");
   const [imgUrl, setImgUrl] = useState<string>("");
@@ -22,9 +23,11 @@ export const Clue = () => {
   const [isModal, setIsModal] = useState(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  // Wait until App has attached the session credentials to backendAPI —
+  // calling earlier sends an uncredentialed request that always fails.
   useEffect(() => {
-    getClue();
-  }, [backendAPI]);
+    if (hasSetupBackend) getClue();
+  }, [hasSetupBackend]);
 
   const getClue = async () => {
     setIsLoading(true);
@@ -49,7 +52,15 @@ export const Clue = () => {
       .finally(() => setIsLoading(false));
   };
 
-  if (isLoading || !cluesFound) return <Loading />;
+  if (isLoading) return <Loading />;
+
+  if (error || !cluesFound) {
+    return (
+      <div className="container p-6 m-auto">
+        <p className="p3 pt-10 text-center text-error">{error || "Unable to load this item."}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="container p-6 m-auto">

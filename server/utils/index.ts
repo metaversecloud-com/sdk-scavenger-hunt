@@ -15,3 +15,4 @@ export * from "./s3.js";
 export * from "./standardizeError.js";
 export * from "./topiaInit.js";
 export * from "./updateLeaderboard.js";
+export * from "./requireAdmin.js";

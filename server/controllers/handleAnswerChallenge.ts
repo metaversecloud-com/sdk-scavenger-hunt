@@ -34,21 +34,31 @@ export const handleAnswerChallenge = async (req: Request, res: Response) => {
     const currentAttempts = userChallenge?.answerAttempts || 0;
     const answerAttempts = currentAttempts + 1;
 
+    if (userChallenge?.challengeDone) {
+      return res.json({ success: true, isCorrect: true, alreadyCompleted: true, answerAttempts: currentAttempts, visitorInventory });
+    }
+
+    const clueIds = Object.keys(clues ?? {});
+    const cluesFound: string[] = userChallenge?.cluesFound ?? [];
+    if (clueIds.length === 0 || !clueIds.every((id) => cluesFound.includes(id))) {
+      return res.status(403).json({ success: false, message: "Find every item before answering the challenge." });
+    }
+
     const questionType = challenge.questionType || "text";
+    const correctAnswers: string[] = challenge.correctAnswers || [];
+    const expectedText = challenge.answer?.trim()?.toLowerCase() || "";
+    const isConfigured = questionType === "text" ? expectedText.length > 0 : correctAnswers.length > 0;
+    if (!isConfigured) {
+      return res.status(409).json({ success: false, message: "This challenge hasn't been configured yet." });
+    }
+
     let isCorrect = false;
-
     if (questionType === "text") {
-      // Text answer comparison
-      const submittedAnswer = answer?.toLowerCase()?.trim();
-      isCorrect = challenge.answer?.trim()?.toLowerCase() === submittedAnswer;
+      isCorrect = typeof answer === "string" && answer.trim().toLowerCase() === expectedText;
     } else if (questionType === "multiple_choice" || questionType === "all_that_apply") {
-      // Multiple choice or all that apply comparison
-      const correctAnswers = challenge.correctAnswers || [];
-      const submitted = selectedAnswers || [];
-
-      if (correctAnswers.length === submitted.length) {
-        isCorrect = correctAnswers.every((ans: string) => submitted.includes(ans));
-      }
+      const submitted: string[] = Array.isArray(selectedAnswers) ? selectedAnswers : [];
+      isCorrect =
+        correctAnswers.length === submitted.length && correctAnswers.every((ans) => submitted.includes(ans));
     }
 
     if (!isCorrect) {

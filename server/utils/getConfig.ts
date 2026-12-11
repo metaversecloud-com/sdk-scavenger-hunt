@@ -168,10 +168,11 @@ export const getConfig = async ({ credentials }: { credentials: Credentials }) =
       !existingClues || Array.isArray(existingClues) || cluesMalformed || cluesEmpty;
     if (needsCluesDerivation) {
       // First pass: themed uniqueName fetch — the fast path for hunts that
-      // followed the `{keyAsset.uniqueName}_{theme}_clue` convention.
+      // followed the `ScavengerHunt_{theme}_clue` convention. (The key asset
+      // may come from DroppedAsset.create, which doesn't fetch uniqueName.)
       const derivedClues: Record<string, ClueType> = await getClueDroppedAssets({
         sceneDropId,
-        uniqueName: `${keyAsset.uniqueName}_${keyAssetData.theme}_clue`,
+        uniqueName: `ScavengerHunt_${keyAssetData.theme}_clue`,
         world,
       });
 

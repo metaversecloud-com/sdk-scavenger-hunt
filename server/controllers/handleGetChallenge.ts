@@ -27,7 +27,10 @@ export const handleGetChallenge = async (req: Request, res: Response) => {
       getUserChallenge(credentials),
     ]);
 
-    const { challenge, clues, theme } = dataObject as HuntConfigType;
+    const { clues, theme } = dataObject as HuntConfigType;
+    // Every player loads this route — never send the answer key. Admins edit it via /config.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { answer: _answer, correctAnswers: _correctAnswers, ...challenge } = (dataObject as HuntConfigType).challenge;
 
     let cluesFound = 0,
       hasCompletedClues = false,

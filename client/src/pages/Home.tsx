@@ -131,6 +131,9 @@ export const Home = () => {
       .post(`/restart-challenge`)
       .then((response) => {
         const { cluesFound, hasCompletedClues, hasCompletedChallenge, totalClues } = response.data;
+        setAnswer("");
+        setSelectedAnswers([]);
+        setIncorrectAnswer(-1);
         dispatch!({
           type: SET_PROGRESS,
           payload: {

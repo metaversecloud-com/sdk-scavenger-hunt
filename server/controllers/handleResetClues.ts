@@ -13,7 +13,7 @@ export const handleResetClues = async (req: Request, res: Response) => {
 
     const clues = await getClueDroppedAssets({
       sceneDropId,
-      uniqueName: `${keyAsset.uniqueName}_${theme}_clue`,
+      uniqueName: `ScavengerHunt_${theme}_clue`,
       world,
     });
 
