@@ -16,6 +16,7 @@ import {
   handleRestartChallenge,
 } from "./controllers/index.js";
 import { getVersion } from "./utils/getVersion.js";
+import { requireAdmin } from "./utils/requireAdmin.js";
 
 const SERVER_START_DATE = new Date();
 
@@ -48,23 +49,23 @@ router.get("/system/health", (req, res) => {
   });
 });
 
-router.get("/config", handleGetConfiguration);
+router.get("/config", requireAdmin, handleGetConfiguration);
 
 router.get("/challenge", handleGetChallenge);
-router.post("/update-challenge", handleUpdateChallenge);
+router.post("/update-challenge", requireAdmin, handleUpdateChallenge);
 router.post("/answer-challenge", handleAnswerChallenge);
 router.post("/restart-challenge", handleRestartChallenge);
 
 router.get("/clue", handleGetClue);
-router.post("/update-clue", handleUpdateClue);
-router.post("/remove-clue", handleRemoveClue);
-router.post("/reset-clues", handleResetClues);
-router.post("/walk-up-to-clue-asset", handleMoveToClueAsset);
-router.post("/add-new-clue", handleAddNewClue);
+router.post("/update-clue", requireAdmin, handleUpdateClue);
+router.post("/remove-clue", requireAdmin, handleRemoveClue);
+router.post("/reset-clues", requireAdmin, handleResetClues);
+router.post("/walk-up-to-clue-asset", requireAdmin, handleMoveToClueAsset);
+router.post("/add-new-clue", requireAdmin, handleAddNewClue);
 
 // Image uploads — base64 in, server-side PutObject; list; admin-owned delete.
-router.post("/uploads", handleUploadImage);
-router.get("/uploads", handleListUploads);
-router.delete("/uploads", handleDeleteUpload);
+router.post("/uploads", requireAdmin, handleUploadImage);
+router.get("/uploads", requireAdmin, handleListUploads);
+router.delete("/uploads", requireAdmin, handleDeleteUpload);
 
 export default router;

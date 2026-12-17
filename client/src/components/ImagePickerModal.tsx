@@ -181,7 +181,7 @@ export const ImagePickerModal = ({
             type="text"
             placeholder="https://example.com/image.png or pick one below"
             value={value || ""}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => onChange(e.target.value.trim())}
             style={{ flex: 1 }}
           />
           {value && (

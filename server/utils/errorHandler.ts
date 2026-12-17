@@ -32,7 +32,16 @@ export const errorHandler = ({
       }),
     );
 
-    if (res && !res.headersSent) return res.status(error.status || 500).send({ error, message, success: false });
+    if (res && !res.headersSent) {
+      // Error instances serialize to {} — send their message (and any SDK/public-API detail) explicitly.
+      const errorMessage =
+        error?.data?.errors?.[0]?.message || error?.data?.message || error?.message || (typeof error === "string" ? error : undefined);
+      const isCredentialError =
+        typeof errorMessage === "string" &&
+        (errorMessage.startsWith("Missing required body parameters") || errorMessage === "Provided public key does not match");
+      const status = isCredentialError ? 401 : error?.status || 500;
+      return res.status(status).send({ error: { message: errorMessage }, message, success: false });
+    }
     return { error };
   } catch (e) {
     console.error("❌ Error printing the logs", e);
